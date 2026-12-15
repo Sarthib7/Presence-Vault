@@ -1,0 +1,881 @@
+diff --git a/Cargo.lock b/Cargo.lock
+index 5a7ccc8..cd1248b 100644
+--- a/Cargo.lock
++++ b/Cargo.lock
+@@ -1700,14 +1700,18 @@ dependencies = [
+ 
+ [[package]]
+ name = "crypto-bigint"
+-version = "0.7.5"
++version = "0.7.12"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "1a52aa3fcda4e6302a9f48734f234d35d4721b96f8fe07d073f07ce9df4f0271"
++checksum = "c20ddcb723ddbfd26159cd407e040dcfd3b07b1021a0d9548a8a63d3bdd47ddd"
+ dependencies = [
+  "cpubits",
+  "ctutils",
++ "hybrid-array",
+  "num-traits",
++ "rand_core 0.10.1",
+  "serdect",
++ "subtle",
++ "zeroize",
+ ]
+ 
+ [[package]]
+@@ -1728,6 +1732,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "ce6e4c961d6cd6c9a86db418387425e8bdeaf05b3c8bc1411e6dca4c252f1453"
+ dependencies = [
+  "hybrid-array",
++ "rand_core 0.10.1",
+ ]
+ 
+ [[package]]
+@@ -1834,11 +1839,12 @@ dependencies = [
+ 
+ [[package]]
+ name = "ctutils"
+-version = "0.4.2"
++version = "0.4.9"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "7d5515a3834141de9eafb9717ad39eea8247b5674e6066c404e8c4b365d2a29e"
++checksum = "46e5308b8efe0682b61acf9a49226e64aadfad52dfe9d6e21566550b0bc3ae13"
+ dependencies = [
+  "cmov",
++ "subtle",
+ ]
+ 
+ [[package]]
+@@ -1932,6 +1938,7 @@ name = "dabao-console"
+ version = "0.1.0"
+ dependencies = [
+  "aes 0.8.4",
++ "aes-gcm-siv",
+  "arbitrary-int",
+  "bao1x-api 0.1.4",
+  "bao1x-emu",
+@@ -1941,10 +1948,12 @@ dependencies = [
+  "bio-lib",
+  "bytemuck",
+  "crc32fast",
++ "k256",
+  "keystore",
+  "log",
+  "num-derive 0.4.2",
+  "num-traits",
++ "sha3",
+  "usb-bao1x",
+  "utralib 0.1.27",
+  "xous 0.9.70 (registry+https://github.com/rust-lang/crates.io-index)",
+@@ -1952,6 +1961,7 @@ dependencies = [
+  "xous-api-names",
+  "xous-api-ticktimer",
+  "xous-usb-hid",
++ "zeroize",
+ ]
+ 
+ [[package]]
+@@ -2411,11 +2421,25 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "413301934810f597c1d19ca71c8710e99a3f1ba28a0d2ebc01551a2daeea3c5c"
+ dependencies = [
+  "der 0.6.1",
+- "elliptic-curve",
++ "elliptic-curve 0.12.3",
+  "rfc6979 0.3.1",
+  "signature 1.6.4",
+ ]
+ 
++[[package]]
++name = "ecdsa"
++version = "0.17.1"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "b31635845eb6b8be1cc614f7362b617641f5cac177e88da15cc759461c832d53"
++dependencies = [
++ "der 0.8.1",
++ "digest 0.11.3",
++ "elliptic-curve 0.14.3",
++ "rfc6979 0.6.0",
++ "signature 3.0.0",
++ "zeroize",
++]
++
+ [[package]]
+ name = "ed25519"
+ version = "1.5.3"
+@@ -2552,7 +2576,26 @@ dependencies = [
+  "group 0.12.1",
+  "hkdf",
+  "rand_core 0.6.4",
+- "sec1",
++ "sec1 0.3.0",
++ "subtle",
++ "zeroize",
++]
++
++[[package]]
++name = "elliptic-curve"
++version = "0.14.3"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "900f37e7e18d74a2347389af6cd69e3a30d5cc9e697f40004865679aa75e9c7c"
++dependencies = [
++ "base16ct 1.0.0",
++ "crypto-bigint 0.7.12",
++ "crypto-common 0.2.2",
++ "digest 0.11.3",
++ "ff 0.14.0",
++ "group 0.14.0",
++ "hybrid-array",
++ "rand_core 0.10.1",
++ "sec1 0.8.1",
+  "subtle",
+  "zeroize",
+ ]
+@@ -2765,6 +2808,16 @@ dependencies = [
+  "subtle",
+ ]
+ 
++[[package]]
++name = "ff"
++version = "0.14.0"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "a1f686ab92a9fb0eaf188f6c6c87b89490baa6fdb0db4544ba4dc47f7942489f"
++dependencies = [
++ "rand_core 0.10.1",
++ "subtle",
++]
++
+ [[package]]
+ name = "ffi-sys"
+ version = "0.1.0"
+@@ -3246,6 +3299,17 @@ dependencies = [
+  "subtle",
+ ]
+ 
++[[package]]
++name = "group"
++version = "0.14.0"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "7fd1a1c7a5206c5b7a3f5a0d7ccd3ff85d0c8f5133d62a02680255b0004af5f4"
++dependencies = [
++ "ff 0.14.0",
++ "rand_core 0.10.1",
++ "subtle",
++]
++
+ [[package]]
+ name = "half"
+ version = "1.8.2"
+@@ -3540,6 +3604,7 @@ version = "0.4.13"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "818356c5132c1fede50f837ca96afbe78ff42413047f4abb886217845e1b6c8c"
+ dependencies = [
++ "subtle",
+  "typenum",
+  "zeroize",
+ ]
+@@ -3799,6 +3864,20 @@ dependencies = [
+  "xous-ipc 0.10.10 (registry+https://github.com/rust-lang/crates.io-index)",
+ ]
+ 
++[[package]]
++name = "k256"
++version = "0.14.0"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "93f50113171a713f4a4231ef82eb26703607139b35dcb56241f0ceab2ae1f7d8"
++dependencies = [
++ "cpubits",
++ "ecdsa 0.17.1",
++ "elliptic-curve 0.14.3",
++ "primeorder",
++ "sha2 0.11.0",
++ "wnaf",
++]
++
+ [[package]]
+ name = "keccak"
+ version = "0.1.5"
+@@ -4696,8 +4775,8 @@ version = "0.11.1"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "51f44edd08f51e2ade572f141051021c5af22677e42b7dd28a88155151c33594"
+ dependencies = [
+- "ecdsa",
+- "elliptic-curve",
++ "ecdsa 0.14.8",
++ "elliptic-curve 0.12.3",
+  "sha2 0.10.8",
+ ]
+ 
+@@ -5169,6 +5248,31 @@ dependencies = [
+  "syn 1.0.109",
+ ]
+ 
++[[package]]
++name = "primefield"
++version = "0.14.0"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "c555a6e4eb7d4e158fcb028c835c3b8642206ddc279b5c6b202ef9a8bdb592f4"
++dependencies = [
++ "crypto-bigint 0.7.12",
++ "crypto-common 0.2.2",
++ "ff 0.14.0",
++ "rand_core 0.10.1",
++ "subtle",
++ "zeroize",
++]
++
++[[package]]
++name = "primeorder"
++version = "0.14.0"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "5c9f42978c78a00e3d68f69fc03e57a234debae69da4020a4fb588fcdcd07b06"
++dependencies = [
++ "elliptic-curve 0.14.3",
++ "primefield",
++ "wnaf",
++]
++
+ [[package]]
+ name = "proc-macro-error"
+ version = "1.0.4"
+@@ -5685,6 +5789,16 @@ dependencies = [
+  "zeroize",
+ ]
+ 
++[[package]]
++name = "rfc6979"
++version = "0.6.0"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "b4a459cddafb3fe76b31fd8f1108007566c40301feb64dc7b54656eb7388172b"
++dependencies = [
++ "crypto-bigint 0.7.12",
++ "hmac 0.13.0",
++]
++
+ [[package]]
+ name = "ring"
+ version = "0.17.7"
+@@ -6023,6 +6137,20 @@ dependencies = [
+  "zeroize",
+ ]
+ 
++[[package]]
++name = "sec1"
++version = "0.8.1"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "d56d437c2f19203ce5f7122e507831de96f3d2d4d3be5af44a0b0a09d8a80e4d"
++dependencies = [
++ "base16ct 1.0.0",
++ "ctutils",
++ "der 0.8.1",
++ "hybrid-array",
++ "subtle",
++ "zeroize",
++]
++
+ [[package]]
+ name = "semver"
+ version = "0.9.0"
+@@ -6345,6 +6473,7 @@ version = "3.0.0"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "28d567dcbaf0049cb8ac2608a76cd95ff9e4412e1899d389ee400918ca7537f5"
+ dependencies = [
++ "digest 0.11.3",
+  "rand_core 0.10.1",
+ ]
+ 
+@@ -6400,7 +6529,7 @@ dependencies = [
+  "cipher 0.5.2",
+  "const-oid 0.10.2",
+  "criterion 0.7.0",
+- "crypto-bigint 0.7.5",
++ "crypto-bigint 0.7.12",
+  "ctr 0.10.1",
+  "digest 0.11.3",
+  "hex 0.4.3",
+@@ -8107,6 +8236,18 @@ version = "0.57.1"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "1ebf944e87a7c253233ad6766e082e3cd714b5d03812acc24c318f549614536e"
+ 
++[[package]]
++name = "wnaf"
++version = "0.14.1"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "795ca18b3fdb5e62bf982199278341ddcf7ebf7d32e25e212ad05d496e95f6fa"
++dependencies = [
++ "ff 0.14.0",
++ "group 0.14.0",
++ "hybrid-array",
++ "primefield",
++]
++
+ [[package]]
+ name = "wycheproof-import"
+ version = "0.1.0"
+diff --git a/apps-dabao/dabao-console/Cargo.toml b/apps-dabao/dabao-console/Cargo.toml
+index 4d9faed..c552d5f 100644
+--- a/apps-dabao/dabao-console/Cargo.toml
++++ b/apps-dabao/dabao-console/Cargo.toml
+@@ -33,6 +33,10 @@ arbitrary-int = "1.2"
+ keystore = { path = "../../services/keystore", features = ["board-dabao"] }
+ base64 = { version = "0.22.1", default-features = false, features = ["alloc"] }
+ crc32fast = "1.5.0"
++aes-gcm-siv = { version = "0.11.1", default-features = false, features = ["alloc", "aes"] }
++zeroize = "1.8.1"
++k256 = { version = "0.14.0", default-features = false, features = ["ecdsa"] }
++sha3 = { version = "0.10.8", default-features = false }
+ 
+ [features]
+ bao1x = ["utralib/bao1x", "usb-bao1x/bao1x", "aes/bao1x"]
+diff --git a/apps-dabao/dabao-console/src/cmds.rs b/apps-dabao/dabao-console/src/cmds.rs
+index 24de39b..f9268b1 100644
+--- a/apps-dabao/dabao-console/src/cmds.rs
++++ b/apps-dabao/dabao-console/src/cmds.rs
+@@ -102,6 +102,8 @@ mod touch;
+ use touch::*;
+ mod bio;
+ use bio::*;
++mod pv;
++use pv::*;
+ 
+ pub struct CmdEnv {
+     common_env: CommonEnv,
+@@ -116,6 +118,7 @@ pub struct CmdEnv {
+     ws2812_cmd: Ws2812,
+     touch_cmd: Touch,
+     bio: BioLoader,
++    pv: Pv,
+ }
+ impl CmdEnv {
+     pub fn new(xns: &xous_names::XousNames, echo: Arc<AtomicBool>) -> CmdEnv {
+@@ -147,6 +150,7 @@ impl CmdEnv {
+             ws2812_cmd: Ws2812::new(),
+             touch_cmd: Touch::new(),
+             bio: BioLoader::new(),
++            pv: Pv::new(),
+         }
+     }
+ 
+@@ -177,6 +181,7 @@ impl CmdEnv {
+             &mut self.ws2812_cmd,
+             &mut self.touch_cmd,
+             &mut self.bio,
++            &mut self.pv,
+         ];
+ 
+         if let Some(cmdline) = maybe_cmdline {
+diff --git a/apps-dabao/dabao-console/src/cmds/pv.rs b/apps-dabao/dabao-console/src/cmds/pv.rs
+new file mode 100644
+index 0000000..c3b1828
+--- /dev/null
++++ b/apps-dabao/dabao-console/src/cmds/pv.rs
+@@ -0,0 +1,510 @@
++use core::fmt::Write;
++use std::time::Duration;
++
++use aes_gcm_siv::aead::{Aead, KeyInit, Payload};
++use aes_gcm_siv::{Aes256GcmSiv, Nonce};
++use arbitrary_int::u5;
++use base64::{Engine as _, engine::general_purpose::STANDARD as B64};
++use bio_lib::captouch::Captouch;
++use k256::ecdsa::SigningKey;
++use keystore::Keystore;
++use sha3::{Digest, Keccak256};
++use zeroize::Zeroize;
++
++use crate::{CommonEnv, ShellCmdApi};
++
++const DEFAULT_TOUCH_PIN: u8 = 1;
++const SECRET_SLOT_BASE: usize = 200;
++const SECRET_SLOTS: usize = 3;
++const META_SLOT: usize = 203;
++const META_MAGIC: [u8; 4] = *b"PV02";
++const SECRET_MATERIAL_LEN: usize = 64;
++const MAX_WRAPPED_SECRETS: usize = SECRET_SLOTS * 32;
++const MAX_PLAINTEXT: usize = 384;
++const MAX_PACKET: usize = 12 + MAX_PLAINTEXT + 16;
++const MAX_B64_INPUT: usize = 640;
++const TOUCH_TIMEOUT_SECS: u64 = 20;
++
++struct Secrets {
++    vault: [u8; 32],
++    signing: [u8; 32],
++}
++impl Secrets {
++    fn zeroize(&mut self) {
++        self.vault.zeroize();
++        self.signing.zeroize();
++    }
++}
++
++pub struct Pv {
++    store: Keystore,
++    open: bool,
++    expires_at: u64,
++    remaining: u32,
++    session_id: u32,
++    op_count: u32,
++    pin: u5,
++}
++
++impl Pv {
++    pub fn new() -> Self {
++        let xns = xous_names::XousNames::new().unwrap();
++        Pv {
++            store: Keystore::new_key(&xns, "presence-vault-v1"),
++            open: false,
++            expires_at: 0,
++            remaining: 0,
++            session_id: 0,
++            op_count: 0,
++            pin: u5::new(DEFAULT_TOUCH_PIN),
++        }
++    }
++
++    fn close_session(&mut self) {
++        self.open = false;
++        self.expires_at = 0;
++        self.remaining = 0;
++    }
++
++    fn initialized(&self) -> bool {
++        match self.store.read_app_key(META_SLOT) {
++            Ok(meta) => {
++                meta[..4] == META_MAGIC[..] && meta[4] > 0 && meta[4] as usize <= MAX_WRAPPED_SECRETS
++            }
++            Err(_) => false,
++        }
++    }
++
++    fn write_wrapped_secrets(&mut self, wrapped: &[u8]) -> Result<(), &'static str> {
++        if wrapped.len() > MAX_WRAPPED_SECRETS {
++            return Err("WRAPPED_TOO_LONG");
++        }
++        let mut padded = [0u8; MAX_WRAPPED_SECRETS];
++        padded[..wrapped.len()].copy_from_slice(wrapped);
++        for (index, chunk) in padded.chunks(32).enumerate() {
++            let mut slot = [0u8; 32];
++            slot.copy_from_slice(chunk);
++            let result = self.store.write_app_key(SECRET_SLOT_BASE + index, &slot);
++            slot.zeroize();
++            if result.is_err() {
++                padded.zeroize();
++                return Err("STORE_WRITE");
++            }
++        }
++        padded.zeroize();
++
++        let mut meta = [0u8; 32];
++        meta[..4].copy_from_slice(&META_MAGIC);
++        meta[4] = wrapped.len() as u8;
++        self.store.write_app_key(META_SLOT, &meta).map_err(|_| "STORE_WRITE")?;
++        Ok(())
++    }
++
++    fn load_secrets(&self) -> Result<Secrets, &'static str> {
++        let meta = self.store.read_app_key(META_SLOT).map_err(|_| "STORE_READ")?;
++        if meta[..4] != META_MAGIC[..] {
++            return Err("NOT_INIT");
++        }
++        let wrapped_len = meta[4] as usize;
++        if wrapped_len == 0 || wrapped_len > MAX_WRAPPED_SECRETS {
++            return Err("BAD_STATE");
++        }
++        let mut wrapped = Vec::with_capacity(MAX_WRAPPED_SECRETS);
++        for index in 0..SECRET_SLOTS {
++            let slot = self.store.read_app_key(SECRET_SLOT_BASE + index).map_err(|_| "STORE_READ")?;
++            wrapped.extend_from_slice(&slot);
++        }
++        wrapped.truncate(wrapped_len);
++        let mut secret_vec =
++            self.store.unwrap_key(&wrapped, SECRET_MATERIAL_LEN).map_err(|_| "UNWRAP")?;
++        wrapped.zeroize();
++        if secret_vec.len() != SECRET_MATERIAL_LEN {
++            secret_vec.zeroize();
++            return Err("BAD_KEY");
++        }
++        let mut secrets = Secrets { vault: [0u8; 32], signing: [0u8; 32] };
++        secrets.vault.copy_from_slice(&secret_vec[..32]);
++        secrets.signing.copy_from_slice(&secret_vec[32..]);
++        secret_vec.zeroize();
++        Ok(secrets)
++    }
++
++    fn valid_record(record_id: &str, record_class: &str) -> bool {
++        !record_id.is_empty()
++            && record_id.len() <= 32
++            && record_id.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'-' || b == b'_')
++            && matches!(record_class, "public" | "private" | "secret")
++    }
++
++    fn aad(record_id: &str, record_class: &str) -> Vec<u8> {
++        let mut aad = Vec::with_capacity(record_id.len() + record_class.len() + 20);
++        aad.extend_from_slice(b"presence-vault-v1\0");
++        aad.push(record_id.len() as u8);
++        aad.extend_from_slice(record_id.as_bytes());
++        aad.push(record_class.len() as u8);
++        aad.extend_from_slice(record_class.as_bytes());
++        aad
++    }
++
++    fn cipher(root: &[u8; 32]) -> Result<Aes256GcmSiv, &'static str> {
++        Aes256GcmSiv::new_from_slice(root).map_err(|_| "BAD_KEY")
++    }
++
++    fn keccak(data: &[u8]) -> [u8; 32] {
++        let mut hasher = Keccak256::new();
++        hasher.update(data);
++        hasher.finalize().into()
++    }
++
++    fn eip191_hash(message: &[u8]) -> [u8; 32] {
++        let mut hasher = Keccak256::new();
++        hasher.update([0x19u8]);
++        hasher.update(b"Ethereum Signed Message:\n");
++        hasher.update(message.len().to_string().as_bytes());
++        hasher.update(message);
++        hasher.finalize().into()
++    }
++
++    fn public_key(signing: &[u8; 32]) -> Result<[u8; 64], &'static str> {
++        let signing_key = SigningKey::from_slice(signing).map_err(|_| "BAD_SIGNING_KEY")?;
++        let encoded = signing_key.verifying_key().to_sec1_point(false);
++        let encoded = encoded.as_bytes();
++        if encoded.len() != 65 || encoded[0] != 4 {
++            return Err("BAD_PUBLIC_KEY");
++        }
++        let mut public_key = [0u8; 64];
++        public_key.copy_from_slice(&encoded[1..]);
++        Ok(public_key)
++    }
++
++    fn receipt(
++        session_id: u32,
++        op: u32,
++        uptime_ms: u64,
++        record_id: &str,
++        record_class: &str,
++        packet: &[u8],
++    ) -> Vec<u8> {
++        let packet_hash = Self::keccak(packet);
++        let mut receipt = Vec::with_capacity(96);
++        receipt.extend_from_slice(b"PVRECEIPT1\0");
++        receipt.extend_from_slice(&session_id.to_le_bytes());
++        receipt.extend_from_slice(&op.to_le_bytes());
++        receipt.extend_from_slice(&uptime_ms.to_le_bytes());
++        receipt.push(record_id.len() as u8);
++        receipt.extend_from_slice(record_id.as_bytes());
++        receipt.push(record_class.len() as u8);
++        receipt.extend_from_slice(record_class.as_bytes());
++        receipt.extend_from_slice(&packet_hash);
++        receipt
++    }
++
++    fn sign_receipt(signing: &[u8; 32], receipt: &[u8]) -> Result<[u8; 65], &'static str> {
++        let signing_key = SigningKey::from_slice(signing).map_err(|_| "BAD_SIGNING_KEY")?;
++        let hash = Self::eip191_hash(receipt);
++        let (signature, recovery_id) = signing_key.sign_prehash_recoverable(&hash);
++        let compact = signature.to_bytes();
++        let mut encoded = [0u8; 65];
++        encoded[..64].copy_from_slice(&compact);
++        encoded[64] = recovery_id.to_byte();
++        Ok(encoded)
++    }
++
++    fn wait_touch(&self) -> Result<(), &'static str> {
++        let mut captouch = Captouch::new(self.pin, None).map_err(|_| "TOUCH_INIT")?;
++        captouch.calibrate(Some(Duration::from_millis(500))).map_err(|_| "TOUCH_CAL")?;
++        captouch
++            .wait_touch_and_release(Some(Duration::from_secs(TOUCH_TIMEOUT_SECS)))
++            .map_err(|_| "TOUCH_TIMEOUT")
++    }
++
++    fn session_live(&mut self, env: &mut CommonEnv) -> bool {
++        if !self.open {
++            return false;
++        }
++        if self.remaining == 0 || env.ticktimer.elapsed_ms() >= self.expires_at {
++            self.close_session();
++            return false;
++        }
++        true
++    }
++
++    fn use_op(&mut self) -> u32 {
++        self.remaining = self.remaining.saturating_sub(1);
++        self.op_count = self.op_count.saturating_add(1);
++        let op = self.op_count;
++        if self.remaining == 0 {
++            self.close_session();
++        }
++        op
++    }
++
++    fn err(&self, code: &str) -> Result<Option<String>, xous::Error> {
++        let mut ret = String::new();
++        write!(ret, "PV ERR {}", code).unwrap();
++        Ok(Some(ret))
++    }
++
++    fn init(&mut self, env: &mut CommonEnv) -> Result<Option<String>, xous::Error> {
++        if self.initialized() {
++            return self.err("ALREADY_INIT");
++        }
++        let mut material = [0u8; SECRET_MATERIAL_LEN];
++        loop {
++            env.trng.fill_bytes_via_next(&mut material);
++            if SigningKey::from_slice(&material[32..]).is_ok() {
++                break;
++            }
++        }
++        let wrapped = match self.store.wrap_key(&material) {
++            Ok(wrapped) => wrapped,
++            Err(_) => {
++                material.zeroize();
++                return self.err("WRAP");
++            }
++        };
++        material.zeroize();
++        match self.write_wrapped_secrets(&wrapped) {
++            Ok(()) => Ok(Some(String::from("PV INIT OK"))),
++            Err(code) => self.err(code),
++        }
++    }
++
++    fn status(&mut self, env: &mut CommonEnv) -> Result<Option<String>, xous::Error> {
++        let live = self.session_live(env);
++        let now = env.ticktimer.elapsed_ms();
++        let ttl = if live { self.expires_at.saturating_sub(now) } else { 0 };
++        let mut ret = String::new();
++        write!(
++            ret,
++            "PV STATUS init={} open={} remaining={} ttl_ms={} session={}",
++            if self.initialized() { 1 } else { 0 },
++            if live { 1 } else { 0 },
++            if live { self.remaining } else { 0 },
++            ttl,
++            if live { self.session_id } else { 0 }
++        )
++        .unwrap();
++        Ok(Some(ret))
++    }
++
++    fn public_key_command(&mut self) -> Result<Option<String>, xous::Error> {
++        if !self.initialized() {
++            return self.err("NOT_INIT");
++        }
++        let mut secrets = match self.load_secrets() {
++            Ok(secrets) => secrets,
++            Err(code) => return self.err(code),
++        };
++        let result = Self::public_key(&secrets.signing);
++        secrets.zeroize();
++        match result {
++            Ok(public_key) => {
++                let mut ret = String::new();
++                write!(ret, "PV PUBKEY {}", B64.encode(public_key)).unwrap();
++                Ok(Some(ret))
++            }
++            Err(code) => self.err(code),
++        }
++    }
++
++    fn open_session(
++        &mut self,
++        tokens: &mut core::str::SplitWhitespace<'_>,
++        env: &mut CommonEnv,
++    ) -> Result<Option<String>, xous::Error> {
++        if !self.initialized() {
++            return self.err("NOT_INIT");
++        }
++        let ttl_ms = tokens.next().and_then(|v| v.parse::<u64>().ok()).unwrap_or(0);
++        let max_ops = tokens.next().and_then(|v| v.parse::<u32>().ok()).unwrap_or(0);
++        if ttl_ms < 1_000 || ttl_ms > 300_000 || max_ops == 0 || max_ops > 32 {
++            return self.err("BAD_POLICY");
++        }
++        if self.wait_touch().is_err() {
++            return self.err("TOUCH_TIMEOUT");
++        }
++        let mut session_id = env.trng.get_u32().unwrap_or(0);
++        if session_id == 0 {
++            session_id = 1;
++        }
++        self.session_id = session_id;
++        self.expires_at = env.ticktimer.elapsed_ms().saturating_add(ttl_ms);
++        self.remaining = max_ops;
++        self.op_count = 0;
++        self.open = true;
++        let mut ret = String::new();
++        write!(ret, "PV OPEN {} {} {}", session_id, ttl_ms, max_ops).unwrap();
++        Ok(Some(ret))
++    }
++
++    fn encrypt(
++        &mut self,
++        tokens: &mut core::str::SplitWhitespace<'_>,
++        env: &mut CommonEnv,
++    ) -> Result<Option<String>, xous::Error> {
++        let Some(record_id) = tokens.next() else { return self.err("BAD_ARGS") };
++        let Some(record_class) = tokens.next() else { return self.err("BAD_ARGS") };
++        let Some(plain64) = tokens.next() else { return self.err("BAD_ARGS") };
++        if !Self::valid_record(record_id, record_class) {
++            return self.err("BAD_RECORD");
++        }
++        if plain64.len() > MAX_B64_INPUT {
++            return self.err("TOO_LARGE");
++        }
++        if !self.initialized() {
++            return self.err("NOT_INIT");
++        }
++        let mut plaintext = match B64.decode(plain64) {
++            Ok(plaintext) => plaintext,
++            Err(_) => return self.err("BAD_B64"),
++        };
++        if plaintext.is_empty() || plaintext.len() > MAX_PLAINTEXT {
++            plaintext.zeroize();
++            return self.err("TOO_LARGE");
++        }
++        let mut secrets = match self.load_secrets() {
++            Ok(secrets) => secrets,
++            Err(code) => {
++                plaintext.zeroize();
++                return self.err(code);
++            }
++        };
++        let cipher = match Self::cipher(&secrets.vault) {
++            Ok(cipher) => cipher,
++            Err(code) => {
++                secrets.zeroize();
++                plaintext.zeroize();
++                return self.err(code);
++            }
++        };
++        let mut nonce = [0u8; 12];
++        env.trng.fill_bytes_via_next(&mut nonce);
++        let aad = Self::aad(record_id, record_class);
++        let result = cipher.encrypt(Nonce::from_slice(&nonce), Payload { msg: &plaintext, aad: &aad });
++        secrets.zeroize();
++        plaintext.zeroize();
++        let ciphertext = match result {
++            Ok(ciphertext) => ciphertext,
++            Err(_) => return self.err("ENCRYPT"),
++        };
++        let mut packet = Vec::with_capacity(12 + ciphertext.len());
++        packet.extend_from_slice(&nonce);
++        packet.extend_from_slice(&ciphertext);
++        let mut ret = String::new();
++        write!(ret, "PV ENC {}", B64.encode(packet)).unwrap();
++        Ok(Some(ret))
++    }
++
++    fn decrypt(
++        &mut self,
++        tokens: &mut core::str::SplitWhitespace<'_>,
++        env: &mut CommonEnv,
++    ) -> Result<Option<String>, xous::Error> {
++        let Some(record_id) = tokens.next() else { return self.err("BAD_ARGS") };
++        let Some(record_class) = tokens.next() else { return self.err("BAD_ARGS") };
++        let Some(packet64) = tokens.next() else { return self.err("BAD_ARGS") };
++        if !Self::valid_record(record_id, record_class) {
++            return self.err("BAD_RECORD");
++        }
++        if packet64.len() > MAX_B64_INPUT {
++            return self.err("TOO_LARGE");
++        }
++        if !self.session_live(env) {
++            return self.err("LOCKED");
++        }
++        let packet = match B64.decode(packet64) {
++            Ok(packet) => packet,
++            Err(_) => return self.err("BAD_B64"),
++        };
++        if packet.len() < 12 + 16 || packet.len() > MAX_PACKET {
++            return self.err("BAD_PACKET");
++        }
++        if record_class == "secret" {
++            if self.wait_touch().is_err() {
++                return self.err("TOUCH_TIMEOUT");
++            }
++            if !self.session_live(env) {
++                return self.err("LOCKED");
++            }
++        }
++        let op = self.use_op();
++        let mut secrets = match self.load_secrets() {
++            Ok(secrets) => secrets,
++            Err(code) => return self.err(code),
++        };
++        let cipher = match Self::cipher(&secrets.vault) {
++            Ok(cipher) => cipher,
++            Err(code) => {
++                secrets.zeroize();
++                return self.err(code);
++            }
++        };
++        let aad = Self::aad(record_id, record_class);
++        let result = cipher.decrypt(
++            Nonce::from_slice(&packet[..12]),
++            Payload { msg: &packet[12..], aad: &aad },
++        );
++        let mut plaintext = match result {
++            Ok(plaintext) => plaintext,
++            Err(_) => {
++                secrets.zeroize();
++                return self.err("AUTH");
++            }
++        };
++        let receipt = Self::receipt(
++            self.session_id,
++            op,
++            env.ticktimer.elapsed_ms(),
++            record_id,
++            record_class,
++            &packet,
++        );
++        let signature = match Self::sign_receipt(&secrets.signing, &receipt) {
++            Ok(signature) => signature,
++            Err(code) => {
++                secrets.zeroize();
++                plaintext.zeroize();
++                return self.err(code);
++            }
++        };
++        secrets.zeroize();
++        let mut ret = String::new();
++        write!(
++            ret,
++            "PV DEC {} {} {} {} {}",
++            self.session_id,
++            op,
++            B64.encode(&plaintext),
++            B64.encode(signature),
++            B64.encode(&receipt)
++        )
++        .unwrap();
++        plaintext.zeroize();
++        Ok(Some(ret))
++    }
++}
++
++impl<'a> ShellCmdApi<'a> for Pv {
++    cmd_api!(pv);
++
++    fn process(&mut self, args: String, env: &mut CommonEnv) -> Result<Option<String>, xous::Error> {
++        let mut tokens = args.split_whitespace();
++        let Some(sub_cmd) = tokens.next() else {
++            return self.err("HELP: pv init|status|pubkey|open ttl_ms max_ops|enc id class b64|dec id class b64|close");
++        };
++        match sub_cmd {
++            "init" => self.init(env),
++            "status" => self.status(env),
++            "pubkey" => self.public_key_command(),
++            "open" => self.open_session(&mut tokens, env),
++            "enc" => self.encrypt(&mut tokens, env),
++            "dec" => self.decrypt(&mut tokens, env),
++            "close" => {
++                self.close_session();
++                Ok(Some(String::from("PV CLOSE OK")))
++            }
++            _ => self.err("UNKNOWN"),
++        }
++    }
++}
